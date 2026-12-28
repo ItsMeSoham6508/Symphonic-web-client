@@ -1,0 +1,427 @@
+<script>
+    import { onMount } from "svelte";
+    import { getPlaylists, getSongs, server, currentlyPlaying, checkServerConnection } from "#lib/api.svelte.js";
+    import { render } from "svelte/server";
+
+    let view = $state('Songs')
+    let songs = $state([])
+    let playlists = $state([])
+    let search = $state('')
+    let filteredSongs = $state([])
+    let ytdlp = $state('')
+    let downloadServerOutput = $state('')
+
+
+    function playSong(song) {
+      if (server.configured) {
+        currentlyPlaying.playing = true
+        currentlyPlaying.currentSong = song
+        currentlyPlaying.src = server.apiUrl + "/api/songs/test?song_id=" + song.id
+      }
+    }
+
+    function deleteSong(id) {
+      console.log(id)
+    }
+
+    onMount(() => {
+      view = sessionStorage.getItem("library_view") ?? 'Songs'
+      checkServerConnection()
+    })
+
+    
+
+    $effect(() => {
+      if (server.configured && (view === "Songs" || view === "Playlists")) {
+        changeView(view)
+      }
+    })
+
+    $effect(() => {
+      const query = search.trim().toLowerCase()
+      console.log(query)
+      if (query.length > 0) {
+        filteredSongs = songs.filter((item) => {
+          const relevantFields = [item.title, item.artist, item.album]
+          if (relevantFields.some((item) => item.trim().toLowerCase().includes(query))) {
+            return item
+          }
+        })
+      } else {
+        filteredSongs = songs
+      }  
+        
+      })
+
+    async function changeView(s) {
+      view = s
+      sessionStorage.setItem("library_view", s)
+      if (view === "Songs") {
+        const songList = await getSongs()
+        if (songList != null) {
+          songs = songList.data
+        }
+      }
+      if (view === "Playlists") {
+        const playlistsList = await getPlaylists()
+        if (playlistsList != null) {
+          playlists = playlistsList.data
+        }
+      }
+    }
+
+
+    async function downloadSongs() {
+      if (ytdlp === "") {
+        return
+      }
+      const payload = {
+        "url_list": ytdlp.split('\n')
+      }
+      console.log(payload)
+      const response = await fetch('http://127.0.0.1:8000/api/ytdlp/download-song', {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+      });
+      if (response.ok) {
+        const data = await response.json()
+        downloadServerOutput = data.data.status
+      }
+    }
+
+
+    function copyOutput() {
+        if (downloadServerOutput != "") {
+          navigator.clipboard.writeText(downloadServerOutput)
+        }
+    }
+</script>
+
+<h2>
+    Your music library
+</h2>
+
+<div class="container">
+    <div role="button" class="nav-item" onclick={() => changeView('Songs')}>Songs</div>
+    <div role="button" class="nav-item" onclick={() => changeView('Playlists')}>Playlists</div>
+    <div role="button" class="nav-item" onclick={() => changeView('Queue')}>Queue</div>
+    <div role="button" class="nav-item" onclick={() => changeView('Upload')}>Upload</div>
+    <div role="button" class="nav-item" onclick={() => changeView('Ytdlp')}>Ytdlp</div>
+</div>
+
+<div class="main-container">
+    <div class="main-container-title">
+        {view}
+    </div>
+    <div class="library-content">
+        {#if view === "Songs"}
+            <div class="form">
+                <form onsubmit={(event) => event.preventDefault()}>
+                    ↳ Search: <input id="search-song" type="text" placeholder="Search songs..." bind:value={search}>
+                </form>
+            </div>
+           {#each filteredSongs as song}
+               <!-- svelte-ignore a11y_click_events_have_key_events -->
+               <!-- svelte-ignore a11y_no_static_element_interactions -->
+               <div itemid="{song.id}" class="song-entry-container" onclick={() => playSong(song)}>
+                   <div class="song-entry">
+                       <button id="play" type="button" aria-label={`Play ${song.title}`} onclick={() => playSong(song)}>
+                           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                               <path d="M6 3v18l15-9z" />
+                           </svg>
+                       </button>
+                       <div>
+                           <strong>{song.title}</strong>
+                           <div style="font-style: italic;">{song.artist}</div>
+                       </div>
+                       <div class="album">
+                           {song.album}
+                           <div>{song.release_year}</div>
+                       </div>
+                       <button type="button" class="delete" aria-label={`Delete ${song.title}`} onclick={() => deleteSong(song.id)}>
+                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                               <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+                           </svg>
+                       </button>
+                   </div>
+               </div>
+           {/each} 
+        {/if}
+        {#if view === "Playlists"}
+            {#each playlists as playlist (playlist.id)}
+                <div class="song-entry-container">
+                    <div class="song-entry">
+                        <span style="font-size: 22px;">☷</span>
+        
+                        <div>
+                            <strong>{playlist.playlist_name}</strong>
+                            <div style="font-style: italic;">
+                                {playlist.description}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {/each}
+            {#if playlists.length === 0} 
+                <div id='ytdlp-note'>
+                    No playlists yet...
+                </div>
+            {/if}
+        {/if}
+        {#if view === "Ytdlp"}
+            <div id="ytdlp-note">
+                ↳ NOTE: Enter valid youtube urls here (include https://) and separate them by line.
+            </div>
+            <div class="flexbox">
+                <div class="flex-row">
+                    <div class="flex-col">
+                        <div>
+                            <textarea id="ytdlp" name="ytdlp" placeholder="Enter urls here" bind:value={ytdlp}></textarea>
+                        </div>
+                        <!-- svelte-ignore a11y_click_events_have_key_events -->
+                        <!-- svelte-ignore a11y_no_static_element_interactions -->
+                        <div class="pt" onclick={() => downloadSongs()}>
+                            <div class="nav-item ytdlp-dl ">Download</div>
+                        </div>
+                    </div>
+                    <div class="pl flex-col">
+                        <div class="flex-row">
+                            <div class="flex-col">
+                                <div>
+                                    Server Output ->
+                                </div>
+                                <div class="pt" onclick={() => copyOutput()}>
+                                    <div class="nav-item ytdlp-dl">
+                                        Copy
+                                    </div>
+                                </div>
+                                
+                            </div>
+                            <div class="pl">
+                                <textarea readonly id="ytdlp" class="center-align" name="downloadServerOutput" placeholder="Server output pops up here..." bind:value={downloadServerOutput}></textarea>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+            </div>
+        {/if}
+        {#if view === "Queue"}
+           <div class="flexbox">
+               <div class="qflex-row">
+                   <div class="flex-col pt">
+                       <div id="currently-playing">
+                           Currently Playing
+                       </div>
+                       <div class="pt" id="song-title">
+                           {#if currentlyPlaying.currentSong != null}
+                               {currentlyPlaying.currentSong.title}
+                           {/if}
+                       </div>
+                   </div>
+                   <div class="flex-col">
+                       Queue
+                   </div>
+               </div>
+           </div>
+        {/if}
+    </div>
+</div>
+
+<style>
+    h2 {
+        font-weight: 400;
+        font-style: italic;
+    }
+
+    .container {
+        display: flex;
+        flex-direction: row;
+        gap: 1rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .nav-item {
+        font-weight: 130;
+        font-size: .95rem;
+        padding: .4rem;
+        padding-inline: 1%;
+        border: 1px solid whitesmoke;
+        border-radius: 1rem;
+        cursor: pointer;
+        transition: .3s;
+    }
+
+    .nav-item:hover {
+        background-color: whitesmoke;
+        color: black;
+    }
+
+    .main-container {
+    }
+
+    .main-container-title {
+        padding-bottom: .5rem;
+        width: vw;
+        border-bottom: 1px solid white;
+    }
+
+    .library-content {
+        padding-top: 1rem;
+    }
+
+    .song-entry {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 12px 16px;
+        border: 1px solid #444;
+        border-radius: .5rem;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #bbb;
+        overflow-wrap: anywhere;
+        transition: .2s ease;
+    }
+
+    .song-entry strong {
+        color: white;
+    }
+
+    .song-entry:hover {
+        font-weight: 800;
+        cursor: pointer;
+        border: 1px solid white;
+        transform: perspective(800px) rotateX(-3deg) rotateY(2deg) scale(1.05);   
+    }
+
+    .song-entry:hover button#play {
+        color: #65dc79;
+    }
+
+    .album {
+        margin-left: auto;
+        text-align: right;
+    }
+
+    .song-entry button {
+        display: grid;
+        flex: none;
+        padding: 9px;
+        background: none;
+        border: none;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .song-entry svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .song-entry button:hover { color: #65dc79; }
+    .song-entry .delete:hover { color: #ff8080; }
+
+    @media (max-width: 600px) {
+        .song-entry { gap: .5rem; padding-inline: .5rem; }
+    }
+
+    .song-entry-container {
+        padding-bottom: 15px;
+    }
+
+    #ytdlp-note {
+        font-weight: 130;
+        font-size: 13px;
+        padding: 5px;
+        padding-bottom: 25px;
+    }
+
+    #ytdlp {
+        width: 400px;
+        height: 200px;
+        background-color: #242424;
+        border: 1px solid white;
+        border-radius: .5rem;
+        color: white;
+        font-size: 15px;
+    }
+
+    #search-song {
+        font-family: 'JetBrains Mono';
+        background-color: transparent;
+        color: white;
+        border: none;
+    }
+
+    #search-song:focus {
+        outline: none;
+        border-bottom: 1px solid white;
+    }
+
+    .form {
+        padding-bottom: 20px;
+    }
+
+    .ytdlp-dl {
+        width: fit-content;
+        text-align: center;
+        padding-inline: 1rem;
+    }
+
+    .flexbox {
+        display: flexbox;
+        width: vw;
+    }
+
+    .flex-row {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        justify-content: flex-start;
+    }
+
+    .qflex-row {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        max-width: 50vw;
+    }
+
+    .flex-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+    }
+
+    .pl {
+        padding-left: 2rem;
+    }
+
+    .pt {
+        padding-top: 1rem;
+    }
+
+    .center-align {
+        text-align: center;
+    }
+
+    #currently-playing {
+        font-weight: 100;
+        font-style: italic;
+    }
+
+    #song-title {
+        font-weight: 600;
+        font-size: 2rem;
+        font-style: italic;
+        letter-spacing: .6px;
+        max-lines: 1;
+    }
+</style>
