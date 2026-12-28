@@ -1,8 +1,7 @@
 <script>
     import { onMount } from "svelte";
-    import { getPlaylists, getSongs, server, currentlyPlaying, checkServerConnection } from "#lib/api.svelte.js";
-    import { render } from "svelte/server";
-
+    import { getPlaylists, getSongs, server, currentlyPlaying, checkServerConnection, setQueue, startQueuePlayback, clearEverything, nextSong } from "#lib/api.svelte.js";
+    
     let view = $state('Songs')
     let songs = $state([])
     let playlists = $state([])
@@ -12,11 +11,23 @@
     let downloadServerOutput = $state('')
 
 
+    function loop() {
+      currentlyPlaying.loop = !currentlyPlaying.loop
+      console.log(currentlyPlaying.loop)
+    }
+
+    $effect(() => {
+      console.log("play: " + currentlyPlaying.playing)
+      if (!currentlyPlaying.player || !currentlyPlaying.src) return;
+		currentlyPlaying.player.play().catch((error) => {
+			if (error.name !== 'AbortError') console.error('Playback failed:', error);
+		});
+    })
+
     function playSong(song) {
       if (server.configured) {
-        currentlyPlaying.playing = true
-        currentlyPlaying.currentSong = song
-        currentlyPlaying.src = server.apiUrl + "/api/songs/test?song_id=" + song.id
+        setQueue([song])
+        startQueuePlayback()
       }
     }
 
@@ -28,9 +39,7 @@
       view = sessionStorage.getItem("library_view") ?? 'Songs'
       checkServerConnection()
     })
-
     
-
     $effect(() => {
       if (server.configured && (view === "Songs" || view === "Playlists")) {
         changeView(view)
@@ -70,7 +79,6 @@
       }
     }
 
-
     async function downloadSongs() {
       if (ytdlp === "") {
         return
@@ -78,7 +86,7 @@
       const payload = {
         "url_list": ytdlp.split('\n')
       }
-      console.log(payload)
+      // console.log(payload)
       const response = await fetch('http://127.0.0.1:8000/api/ytdlp/download-song', {
           method: 'POST',
           headers: {
@@ -92,12 +100,27 @@
       }
     }
 
-
     function copyOutput() {
         if (downloadServerOutput != "") {
           navigator.clipboard.writeText(downloadServerOutput)
         }
     }
+
+    function printQ() {
+      console.log(currentlyPlaying.queue.data)
+    }
+
+
+    function addToQueue(song) {
+        currentlyPlaying.queue.addSong(song)
+
+        if (!currentlyPlaying.currentSong) {
+          startQueuePlayback()
+        }
+    }
+
+
+    
 </script>
 
 <h2>
@@ -112,7 +135,7 @@
     <div role="button" class="nav-item" onclick={() => changeView('Ytdlp')}>Ytdlp</div>
 </div>
 
-<div class="main-container">
+<div class="main-container pb-cont">
     <div class="main-container-title">
         {view}
     </div>
@@ -126,27 +149,35 @@
            {#each filteredSongs as song}
                <!-- svelte-ignore a11y_click_events_have_key_events -->
                <!-- svelte-ignore a11y_no_static_element_interactions -->
-               <div itemid="{song.id}" class="song-entry-container" onclick={() => playSong(song)}>
-                   <div class="song-entry">
-                       <button id="play" type="button" aria-label={`Play ${song.title}`} onclick={() => playSong(song)}>
-                           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                               <path d="M6 3v18l15-9z" />
-                           </svg>
-                       </button>
-                       <div>
-                           <strong>{song.title}</strong>
-                           <div style="font-style: italic;">{song.artist}</div>
+               <div itemid="{song.id}" class="song-entry-container" >
+                   <div class="sflex-row">
+                       <div class="song-entry">
+                           <button id="play" type="button" aria-label={`Play ${song.title}`} onclick={() => playSong(song)}>
+                               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                   <path d="M6 3v18l15-9z" />
+                               </svg>
+                           </button>
+                           <div>
+                               <strong>{song.title}</strong>
+                               <div style="font-style: italic;">{song.artist}</div>
+                           </div>
+                           <div class="album">
+                               {song.album}
+                               <div>{song.release_year}</div>
+                           </div>
+                           <button type="button" class="delete" aria-label={`Delete ${song.title}`} onclick={() => deleteSong(song.id)}>
+                               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                   <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+                               </svg>
+                           </button>
                        </div>
-                       <div class="album">
-                           {song.album}
-                           <div>{song.release_year}</div>
+                       <div class="pl">
+                           <div title="Add to Queue" class="add-q" onclick={() => addToQueue(song)}>
+                               +
+                           </div>
                        </div>
-                       <button type="button" class="delete" aria-label={`Delete ${song.title}`} onclick={() => deleteSong(song.id)}>
-                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                               <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
-                           </svg>
-                       </button>
                    </div>
+                   
                </div>
            {/each} 
         {/if}
@@ -216,17 +247,126 @@
            <div class="flexbox">
                <div class="qflex-row">
                    <div class="flex-col pt">
-                       <div id="currently-playing">
-                           Currently Playing
+                       <div class="flex-row">
+                           <div id="currently-playing">
+                            {#if currentlyPlaying.currentSong != null} 
+                                ↳ Currently Playing 
+                            {:else}
+                                ↳ Nothing's on rn....
+                            {/if}
+                           </div>
                        </div>
-                       <div class="pt" id="song-title">
+                       <div class="flex-row">
+                           <div id="song-title" class="pt">
+                               {#if currentlyPlaying.currentSong != null}
+                                   {currentlyPlaying.currentSong.title}
+                                {/if}
+                           </div>
+                       </div>
+                       <div class="flex-row">
                            {#if currentlyPlaying.currentSong != null}
-                               {currentlyPlaying.currentSong.title}
-                           {/if}
+                               <div class="pt pb">
+                                   <img id='songimg' src={currentlyPlaying.imgSrc} alt="currentSong album cover" />
+                               </div>
+                            {/if}
+                       </div>
+                       <div class="flex-row">
+                            {#if currentlyPlaying.currentSong != null}
+                                <div class="flex-col">
+                                    <div class="flex-row">
+                                        <div class="flex-row">
+                                            <div class="pr">
+                                                Artist: 
+                                            </div>
+                                            <div class="subtext">
+                                                {currentlyPlaying.currentSong.artist}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex-row pt">
+                                        <div class="flex-row">
+                                            <div class="pr">
+                                                Album:
+                                            </div>
+                                            <div class="subtext">
+                                                {currentlyPlaying.currentSong.album}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex-row pt pb">
+                                        <div class="flex-row">
+                                            <div class="pr">
+                                                Year:
+                                            </div>
+                                            <div class="subtext">
+                                                {currentlyPlaying.currentSong.release_year}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="gflex-row pt player-node">
+                                        <div class="flex-col pr">
+                                            <div class="flex-row pbtn" id="p-loop">
+                                                ⬇️
+                                            </div>
+                                        </div>
+                                        <div class="flex-col pl pr">
+                                            <div class="flex-row pbtn" id="p-back">
+                                                ⏮
+                                            </div>
+                                        </div>
+                                        <div class="flex-col pl pr ">
+                                            <div class="flex-row pbtn" id="p-pause">
+                                                ⏯
+                                            </div>
+                                            
+                                        </div>
+                                        <div class="flex-col pl pr">
+                                            <div class="flex-row pbtn" id="p-forward" onclick={nextSong}>
+                                                ⏭
+                                            </div>
+                                            
+                                        </div>
+                                        <div class="flex-col pl pr">
+                                            <div class="flex-row pbtn" id="p-loop" onclick={() => loop()}>
+                                                🔁
+                                            </div>
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            {/if}
                        </div>
                    </div>
-                   <div class="flex-col">
-                       Queue
+                   <div class="flex-col pt">
+                       <div class="flex-row">
+                           <div id="currently-playing">
+                               ↳ Music Queue 
+                           </div>
+                       </div>
+                       <div class="flex-row pt">
+                           <div class="nav-item" onclick={clearEverything}>
+                               Clear Queue
+                           </div>
+                       </div>
+                       <div class="flex-col pt">
+                           {#if !currentlyPlaying.queue.isEmpty()}
+                               {#each currentlyPlaying.queue.data as song}
+                                   <div class="flex-col">
+                                       <div class="flex-row pt">
+                                               {#if currentlyPlaying.currentSong != null && currentlyPlaying.currentSong.id === song.id}
+                                                   Current:
+                                               {/if}
+                                               {song.title}
+                                               {#if currentlyPlaying.loop && currentlyPlaying.currentSong.id === song.id}-- (on loop){/if}
+                                       </div>
+                                   </div>
+                               {/each}
+                               {:else}
+                               Nothing's on rn...
+                           {/if}
+                       </div>
                    </div>
                </div>
            </div>
@@ -288,6 +428,7 @@
         color: #bbb;
         overflow-wrap: anywhere;
         transition: .2s ease;
+        width: 100%;
     }
 
     .song-entry strong {
@@ -376,8 +517,13 @@
     }
 
     .flexbox {
-        display: flexbox;
-        width: vw;
+        width: 100%;
+    }
+
+    .sflex-row {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
     }
 
     .flex-row {
@@ -388,10 +534,9 @@
     }
 
     .qflex-row {
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
-        max-width: 50vw;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem;
     }
 
     .flex-col {
@@ -408,6 +553,14 @@
         padding-top: 1rem;
     }
 
+    .pb {
+        padding-bottom: 2rem;
+    }
+
+    .pr {
+        padding-right: 2rem;
+    }
+
     .center-align {
         text-align: center;
     }
@@ -422,6 +575,86 @@
         font-size: 2rem;
         font-style: italic;
         letter-spacing: .6px;
-        max-lines: 1;
+    }
+
+    #songimg {
+        width: 100%;
+        max-width: inherit;
+        height: auto;
+        display: block;
+    }
+
+    .pb-cont {
+        padding-bottom: 10rem;
+    }
+
+    .subtext {
+        font-weight: 130;
+        font-style: italic;
+    }
+
+    .gflex-row {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+    .gflex-row.player-node {
+        justify-content: center;
+    }
+
+    .pbtn {
+        font-size:1.5rem;
+        padding-bottom: .2rem;
+        padding-top: .2rem;
+        padding-inline: 1.3rem;
+        border: 1px solid white;
+        border-radius: 1rem;
+        color: white;
+        transition: .3s ease;
+    }
+
+    .pbtn:hover {
+        cursor: pointer;
+        color: black;
+        background-color: white;
+    }
+
+    /*#p-pause:hover {
+        transform: scale(1.1);
+    }*/
+
+    #p-pause {
+        padding-inline: 1.5rem;
+    }
+
+    #p-back:hover {
+        transform: perspective(800px) rotateX(-5deg) rotateY(20deg) scale(1.1);
+        /*border-radius: 2rem;*/
+    }
+
+    #p-forward:hover {
+        transform: perspective(800px) rotateX(-5deg) rotateY(-20deg) scale(1.05);
+        /*border-radius: 2rem;*/
+    }
+
+    #p-loop:hover {
+        transform: perspective(800px) rotateX(-20deg) scale(1.05);
+    }
+
+    .add-q {
+        border: 1px solid white;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        padding-inline: 15px;
+        transition: .3s ease;
+        color: white;
+        border-radius: 50%;
+    }
+
+    .add-q:hover {
+        cursor: pointer;
+        color: black;
+        background-color: white;
     }
 </style>

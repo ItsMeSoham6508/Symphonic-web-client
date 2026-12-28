@@ -1,7 +1,8 @@
 <script>
 	import { onMount } from 'svelte';
 	import favicon from '#lib/assets/favicon.svg';
-	import { server, checkServerConnection, currentlyPlaying } from '#lib/api.svelte.js';
+	import { server, checkServerConnection, currentlyPlaying, nextSong } from '#lib/api.svelte.js';
+    
 
 	/** @type {{children: import('svelte').Snippet}} */
 	let { children } = $props();
@@ -11,15 +12,15 @@
 		checkServerConnection();
 	});
 
-	let player = $state();
-	let isLoop = $state(false)
+	// let player = $state();
+	// let isLoop = $state(false)
 
-	$effect(() => {
-		if (!player || !currentlyPlaying.src) return;
-		player.play().catch((error) => {
-			if (error.name !== 'AbortError') console.error('Playback failed:', error);
-		});
-	});
+	// $effect(() => {
+	// 	if (!currentlyPlaying.player || !currentlyPlaying.src) return;
+	// 	currentlyPlaying.player.play().catch((error) => {
+	// 		if (error.name !== 'AbortError') console.error('Playback failed:', error);
+	// 	});
+	// });
 
 
     function cancelSong() {
@@ -42,7 +43,7 @@
     }
 </script>
 
-<svelte:window onbeforeunload={handleBeforeUnload}></svelte:window>
+<!-- <svelte:window></svelte:window> -->
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
@@ -72,7 +73,7 @@
                 </div>
             </div>
             <div>
-                <audio id="player" bind:this={player} src={currentlyPlaying.src} controls loop={isLoop}></audio>
+                <audio id="player" onended={nextSong} bind:this={currentlyPlaying.player} src={currentlyPlaying.src} controls loop={currentlyPlaying.loop}></audio>
             </div>
         </div>
         
