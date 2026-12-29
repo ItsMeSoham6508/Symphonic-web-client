@@ -7,3 +7,23 @@ This application includes a lightweight [Svelte](https://svelte.dev/) web music 
 ### Songs View
 <img width="1445" height="794" alt="songs screen" src="https://github.com/user-attachments/assets/7e4ae87f-1348-4133-a944-54d058ea4ffc" />
 
+# Installation 
+
+Clone this repo into a folder of your choice.
+```cmd
+git clone https://github.com/ItsMeSoham6508/Symphonic-web-client.git
+```
+
+Make sure you have [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) installed. Open the cloned directory, named `symphonic` in a terminal. 
+```cmd
+npm i
+```
+
+Launch app
+```cmd
+npm run dev
+```
+
+# Developer's Note
+### Bugs, Future Notes, Warnings
+Read `src/lib/developers_note.md` or access it here: https://github.com/ItsMeSoham6508/Symphonic-web-client/blob/main/src/lib/developers_note.md
