@@ -1,6 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import favicon from '#lib/assets/favicon.svg';
+	import '#lib/themes.css';
 	import { server, checkServerConnection, currentlyPlaying, nextSong } from '#lib/api.svelte.js';
     
 
@@ -101,13 +102,13 @@
         margin: 0;
         padding: 0;
         box-sizing: border-box;
-        color: white;
     }
 
     :global(body) {
         margin: 0;
         padding: 0;
-        background-color: #1e1e1e;
+        background-color: var(--bg);
+        color: var(--text);
     }
 
     .flex {
@@ -128,7 +129,7 @@
     }
 
     .nav-links-container {
-        border-bottom: 1px solid white;
+        border-bottom: 1px solid var(--border);
     }
 
     .logo {
@@ -139,10 +140,12 @@
     }
 
     .logo a {
+        color: inherit;
         text-decoration: none;
     }
 
     .logo-subtext {
+        color: var(--subtext);
         font-size: 12px;
         font-weight: 150;
     }
@@ -159,13 +162,12 @@
         font-size: 1.05rem;
         font-weight: 300;
         text-decoration: none;
-        color: white;
+        color: var(--text);
         transition: .1s ease;
     }
 
     .nav-links li a:hover {
-        color: #0CAD13;
-        text-shadow: 0 0 1px 077A0D;
+        color: var(--accent);
     }
 
     #playing {
@@ -187,6 +189,7 @@
     }
 
     .close-song:hover {
+        color: var(--danger);
         transform: scale(1.2);
     }
 

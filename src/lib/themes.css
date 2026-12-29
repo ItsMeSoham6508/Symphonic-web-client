@@ -1,0 +1,245 @@
+:root {
+    color-scheme: dark;
+    accent-color: var(--accent);
+}
+
+:root:is([data-theme="light"], [data-theme="sakura"], [data-theme="latte"], [data-theme="parchment"], [data-theme="mint"]) {
+    color-scheme: light;
+}
+
+input, select, textarea, button {
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+::placeholder {
+    color: var(--subtext);
+    opacity: 1;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Default theme */
+:root {
+    --bg: #1e1e1e;
+    --surface: #242424;
+    --text: #ffffff;
+    --subtext: #bbbbbb;
+    --border: #444444;
+    --accent: #0cad13;
+    --danger: #ff8080;
+}
+
+/* Light theme */
+[data-theme="light"] {
+    --bg: #f5f5f5;
+    --surface: #ffffff;
+    --text: #191919;
+    --subtext: #666666;
+    --border: #cccccc;
+    --accent: #078c10;
+    --danger: #dc2626;
+}
+
+/* Midnight theme */
+[data-theme="midnight"] {
+    --bg: #11111b;
+    --surface: #1e1e2e;
+    --text: #cdd6f4;
+    --subtext: #a6adc8;
+    --border: #45475a;
+    --accent: #cba6f7;
+    --danger: #f38ba8;
+}
+
+/* AMOLED theme */
+[data-theme="amoled"] {
+    --bg: #000000;
+    --surface: #101010;
+    --text: #ffffff;
+    --subtext: #999999;
+    --border: #292929;
+    --accent: #65dc79;
+    --danger: #ff5555;
+}
+
+/* 05 — Dracula */
+[data-theme="dracula"] {
+    --bg: #282a36;
+    --surface: #343746;
+    --text: #f8f8f2;
+    --subtext: #b6b9ce;
+    --border: #44475a;
+    --accent: #bd93f9;
+    --danger: #ff5555;
+}
+
+/* 06 — Nord */
+[data-theme="nord"] {
+    --bg: #2e3440;
+    --surface: #3b4252;
+    --text: #eceff4;
+    --subtext: #c2ccdc;
+    --border: #4c566a;
+    --accent: #88c0d0;
+    --danger: #e88b94;
+}
+
+/* 07 — Gruvbox */
+[data-theme="gruvbox"] {
+    --bg: #282828;
+    --surface: #32302f;
+    --text: #ebdbb2;
+    --subtext: #bdae93;
+    --border: #504945;
+    --accent: #fabd2f;
+    --danger: #fb4934;
+}
+
+/* 08 — Tokyo Night */
+[data-theme="tokyo-night"] {
+    --bg: #1a1b26;
+    --surface: #24283b;
+    --text: #c0caf5;
+    --subtext: #a9b1d6;
+    --border: #414868;
+    --accent: #7aa2f7;
+    --danger: #f7768e;
+}
+
+/* 09 — Rose Pine */
+[data-theme="rose-pine"] {
+    --bg: #191724;
+    --surface: #1f1d2e;
+    --text: #e0def4;
+    --subtext: #aea9c7;
+    --border: #403d52;
+    --accent: #ebbcba;
+    --danger: #eb6f92;
+}
+
+/* 10 — Forest */
+[data-theme="forest"] {
+    --bg: #101916;
+    --surface: #19251f;
+    --text: #d8e8dc;
+    --subtext: #99b6a4;
+    --border: #30483b;
+    --accent: #81d89b;
+    --danger: #f08080;
+}
+
+/* 11 — Ocean */
+[data-theme="ocean"] {
+    --bg: #091923;
+    --surface: #102632;
+    --text: #d9f0f7;
+    --subtext: #8fb6c9;
+    --border: #254454;
+    --accent: #48d6e8;
+    --danger: #ff7885;
+}
+
+/* 12 — Espresso */
+[data-theme="espresso"] {
+    --bg: #1c1613;
+    --surface: #29201b;
+    --text: #f0dfcf;
+    --subtext: #bba38e;
+    --border: #49392f;
+    --accent: #dfa979;
+    --danger: #ed8074;
+}
+
+/* 13 — Cyberpunk */
+[data-theme="cyberpunk"] {
+    --bg: #0b0714;
+    --surface: #171027;
+    --text: #f5edff;
+    --subtext: #b7a3cc;
+    --border: #41275d;
+    --accent: #f5e642;
+    --danger: #ff3b81;
+}
+
+/* 14 — Matrix */
+[data-theme="matrix"] {
+    --bg: #050a05;
+    --surface: #0b150c;
+    --text: #c1f7c3;
+    --subtext: #79ad7d;
+    --border: #1d4822;
+    --accent: #00ff41;
+    --danger: #ff5353;
+}
+
+/* 15 — Crimson */
+[data-theme="crimson"] {
+    --bg: #170d10;
+    --surface: #241419;
+    --text: #f4e1e5;
+    --subtext: #bc959e;
+    --border: #49232d;
+    --accent: #ff526e;
+    --danger: #ff987d;
+}
+
+/* 16 — Monochrome */
+[data-theme="monochrome"] {
+    --bg: #161616;
+    --surface: #202020;
+    --text: #eeeeee;
+    --subtext: #a8a8a8;
+    --border: #404040;
+    --accent: #ffffff;
+    --danger: #ff8585;
+}
+
+/* 17 — Sakura */
+[data-theme="sakura"] {
+    --bg: #fff1f5;
+    --surface: #ffffff;
+    --text: #412833;
+    --subtext: #805968;
+    --border: #e9bfd0;
+    --accent: #b82d69;
+    --danger: #c62842;
+}
+
+/* 18 — Latte */
+[data-theme="latte"] {
+    --bg: #eff1f5;
+    --surface: #e6e9ef;
+    --text: #4c4f69;
+    --subtext: #62667e;
+    --border: #bcc0cc;
+    --accent: #7836c6;
+    --danger: #c21845;
+}
+
+/* 19 — Parchment */
+[data-theme="parchment"] {
+    --bg: #f4ecd8;
+    --surface: #faf4e5;
+    --text: #383023;
+    --subtext: #756346;
+    --border: #d5c4a1;
+    --accent: #8c4b20;
+    --danger: #ae352b;
+}
+
+/* 20 — Mint */
+[data-theme="mint"] {
+    --bg: #eaf5ef;
+    --surface: #f8fffb;
+    --text: #193c30;
+    --subtext: #496e60;
+    --border: #badacb;
+    --accent: #087453;
+    --danger: #bd3548;
+}
+

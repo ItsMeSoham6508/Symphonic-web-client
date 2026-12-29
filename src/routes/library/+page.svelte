@@ -392,15 +392,15 @@
         font-size: .95rem;
         padding: .4rem;
         padding-inline: 1%;
-        border: 1px solid whitesmoke;
+        border: 1px solid var(--text);
         border-radius: 1rem;
         cursor: pointer;
         transition: .3s;
     }
 
     .nav-item:hover {
-        background-color: whitesmoke;
-        color: black;
+        background-color: var(--text);
+        color: var(--bg);
     }
 
     .main-container {
@@ -409,7 +409,7 @@
     .main-container-title {
         padding-bottom: .5rem;
         width: vw;
-        border-bottom: 1px solid white;
+        border-bottom: 1px solid var(--border);
     }
 
     .library-content {
@@ -421,29 +421,30 @@
         align-items: center;
         gap: 1rem;
         padding: 12px 16px;
-        border: 1px solid #444;
+        border: 1px solid var(--border);
+        background-color: var(--surface);
         border-radius: .5rem;
         font-size: 13px;
         line-height: 1.6;
-        color: #bbb;
+        color: var(--subtext);
         overflow-wrap: anywhere;
         transition: .2s ease;
         width: 100%;
     }
 
     .song-entry strong {
-        color: white;
+        color: var(--text);
     }
 
     .song-entry:hover {
         font-weight: 800;
         cursor: pointer;
-        border: 1px solid white;
+        border-color: var(--text);
         transform: perspective(800px) rotateX(-3deg) rotateY(2deg) scale(1.05);   
     }
 
     .song-entry:hover button#play {
-        color: #65dc79;
+        color: var(--accent);
     }
 
     .album {
@@ -466,8 +467,8 @@
         height: 18px;
     }
 
-    .song-entry button:hover { color: #65dc79; }
-    .song-entry .delete:hover { color: #ff8080; }
+    .song-entry button:hover { color: var(--accent); }
+    .song-entry .delete:hover { color: var(--danger); }
 
     @media (max-width: 600px) {
         .song-entry { gap: .5rem; padding-inline: .5rem; }
@@ -487,23 +488,20 @@
     #ytdlp {
         width: 400px;
         height: 200px;
-        background-color: #242424;
-        border: 1px solid white;
         border-radius: .5rem;
-        color: white;
         font-size: 15px;
     }
 
     #search-song {
         font-family: 'JetBrains Mono';
         background-color: transparent;
-        color: white;
+        color: var(--text);
         border: none;
     }
 
     #search-song:focus {
         outline: none;
-        border-bottom: 1px solid white;
+        border-bottom: 1px solid var(--accent);
     }
 
     .form {
@@ -589,6 +587,7 @@
     }
 
     .subtext {
+        color: var(--subtext);
         font-weight: 130;
         font-style: italic;
     }
@@ -608,16 +607,16 @@
         padding-bottom: .2rem;
         padding-top: .2rem;
         padding-inline: 1.3rem;
-        border: 1px solid white;
+        border: 1px solid var(--text);
         border-radius: 1rem;
-        color: white;
+        color: var(--text);
         transition: .3s ease;
     }
 
     .pbtn:hover {
         cursor: pointer;
-        color: black;
-        background-color: white;
+        color: var(--bg);
+        background-color: var(--text);
     }
 
     /*#p-pause:hover {
@@ -643,18 +642,18 @@
     }
 
     .add-q {
-        border: 1px solid white;
+        border: 1px solid var(--text);
         padding-top: 10px;
         padding-bottom: 10px;
         padding-inline: 15px;
         transition: .3s ease;
-        color: white;
+        color: var(--text);
         border-radius: 50%;
     }
 
     .add-q:hover {
         cursor: pointer;
-        color: black;
-        background-color: white;
+        color: var(--bg);
+        background-color: var(--text);
     }
 </style>

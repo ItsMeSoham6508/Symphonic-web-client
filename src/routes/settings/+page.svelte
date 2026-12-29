@@ -1,5 +1,40 @@
 <script>
+    import { onMount } from 'svelte'
     import { server, checkServerConnection } from '#lib/api.svelte.js'
+    import { marked } from 'marked'
+
+    let text = $state('')
+    
+    const themes = {
+        dark: 'Dark', light: 'Light', midnight: 'Midnight', amoled: 'AMOLED',
+        dracula: 'Dracula', nord: 'Nord', gruvbox: 'Gruvbox', 'tokyo-night': 'Tokyo Night',
+        'rose-pine': 'Rose Pine', forest: 'Forest', ocean: 'Ocean', espresso: 'Espresso',
+        cyberpunk: 'Cyberpunk', matrix: 'Matrix', crimson: 'Crimson', monochrome: 'Monochrome',
+        sakura: 'Sakura', latte: 'Latte', parchment: 'Parchment', mint: 'Mint'
+    }
+    let theme = $state('dark')
+
+    onMount(() => {
+        const saved = document.documentElement.dataset.theme
+        if (saved && Object.hasOwn(themes, saved)) theme = saved
+        loadNote()
+    })
+
+    const loadNote = async () => {
+      const response = await fetch('src/lib/developers_note.md')
+      text = await response.text()
+    }
+    
+    /** @param {string} name */
+    function changeTheme(name) {
+        theme = name
+        document.documentElement.dataset.theme = name
+        try {
+            localStorage.setItem('theme', name)
+        } catch {
+            // The theme still applies for this visit.
+        }
+    }
 </script>
 
 
@@ -11,16 +46,28 @@
 </h4>
 
 
-<div>
+
+
+<div class="main-container">
+    <div>
+        <div class="settings-title">
+            <label for="theme">↳ Theme</label>
+            <select id="theme" value={theme} onchange={(event) => changeTheme(event.currentTarget.value)}>
+                {#each Object.entries(themes) as [name, label]}
+                    <option value={name}>{label}</option>
+                {/each}
+            </select>
+        </div>
+    </div>
     <div>
         <div class="settings-title">
             ↳ Configure Symphonic API
             {#if server.configured}
                 (Status: Online)
-                <span style="color: #0CAD13;">●</span>
+                <span style="color: var(--accent);">●</span>
             {:else}
                 (Status: Not Online)
-                <span style="color: red;">●</span>
+                <span style="color: var(--danger);">●</span>
             {/if}
         </div>
         <div class="settings-option">
@@ -35,7 +82,16 @@
             </form>
         </div>
     </div>
+    <div class="pt">
+        <div class="settings-title">
+            ↳ Developers Note
+        </div>
+        <div class="subtext">
+            {@html marked(text)}
+        </div>
+    </div>
 </div>
+
 
 
 
@@ -46,6 +102,7 @@
     }
 
     h4 {
+        color: var(--subtext);
         font-weight: 200;
         font-style: italic;
         font-size: .8rem;
@@ -67,12 +124,35 @@
         white-space: nowrap;
     }
 
-    input {
-        font-family: 'JetBrains Mono';
+    input, select {
+        font: inherit;
+        padding: .4rem .6rem;
+        border-radius: .35rem;
+    }
+
+    select, input[type="submit"] {
+        cursor: pointer;
+    }
+
+    select:hover, input[type="submit"]:hover {
+        border-color: var(--accent);
     }
 
     input[type="url"] {
         width: 25rem;
         min-width: 0;
+    }
+
+    .pt {
+        padding-top: 15px;
+    }
+
+    .subtext {
+        font-weight: 100;
+    }
+
+
+    .main-container {
+        padding-bottom: 10rem;
     }
 </style>

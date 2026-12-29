@@ -69,9 +69,9 @@ export function nextSong() {
 }
 
 export function clearEverything() {
-  if (currentlyPlaying.queue.isEmpty()) {
-    return
-  }
+  // if (currentlyPlaying.queue.isEmpty()) {
+  //   return
+  // }
   currentlyPlaying.playing = false
   currentlyPlaying.currentSong = null
   currentlyPlaying.src = ''
