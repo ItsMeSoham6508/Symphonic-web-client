@@ -15,6 +15,7 @@ This app is under active development. Certain features thus remain unavailable a
   - Last listened to?
   - Remember user's name?
   - In the works
+- Code cleanup
 
 #### Backend Integration
 View https://github.com/ItsMeSoham6508/Symphonic-api to download the backend server

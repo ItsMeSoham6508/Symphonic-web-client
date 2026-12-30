@@ -9,6 +9,7 @@
     let filteredSongs = $state([])
     let ytdlp = $state('')
     let downloadServerOutput = $state('')
+    let uploadServerOutput = $state('')
     
     $effect(() => {
       if (currentlyPlaying.playing) {
@@ -17,11 +18,6 @@
     })
 
     function playSong(song) {
-      // if (currentlyPlaying.currentSong != null && song.id === currentlyPlaying.currentSong.id && !currentlyPlaying.playing) {
-      //   console.log("somgjit")
-      //   currentlyPlaying.playing = !currentlyPlaying.playing
-      //   return
-      // }
       if (server.configured) {
         setQueue([song])
         startQueuePlayback()
@@ -58,6 +54,14 @@
       }  
         
       })
+
+    $effect(() => {
+      if (uploadServerOutput != "") {
+        var ugly = uploadServerOutput;
+        var pretty = JSON.stringify(ugly, undefined, 4);
+        document.getElementById('uploadoutput').value = pretty;
+      }
+    })
 
     async function changeView(s) {
       view = s
@@ -97,16 +101,6 @@
       }
     }
 
-    function copyOutput() {
-        if (downloadServerOutput != "") {
-          navigator.clipboard.writeText(downloadServerOutput)
-        }
-    }
-
-    function printQ() {
-      console.log(currentlyPlaying.queue.data)
-    }
-
     function addToQueue(song) {
         currentlyPlaying.queue.addSong(song)
 
@@ -114,11 +108,37 @@
           startQueuePlayback()
         }
     }  
+
+    async function uploadFiles() {
+      if (!server.configured) return
+      const fileList = document.getElementById('uploadinput')?.files ?? []
+      if (fileList.length > 0) {
+        let payload = new FormData()
+        payload.append("file", fileList[0])
+        let url = server.apiUrl + "/api/upload/upload-single"
+        if (fileList.length > 1) {
+          url = server.apiUrl + "/api/upload/upload-multiple"
+          payload.delete("file")
+          payload.append("file", fileList)
+        }
+        const response = await fetch(url, {
+          method: 'POST',
+          body: payload
+        })
+        const data = await response.json()
+        if (response.ok) {
+          uploadServerOutput = data
+        } else {
+          uploadServerOutput = data.detail
+        }
+      }
+    }
 </script>
 
 <h2>
     Your music library
 </h2>
+
 
 <div class="container">
     <div role="button" class="nav-item" onclick={() => changeView('Songs')}>Songs</div>
@@ -217,10 +237,16 @@
                                 <div>
                                     Server Output ->
                                 </div>
-                                <div class="pt" onclick={() => copyOutput()}>
-                                    <div class="nav-item ytdlp-dl">
-                                        Copy
-                                    </div>
+                                <div class="flex-row pt">
+                                    <button class="nav-item pi f" onclick={() => {
+                                      if (downloadServerOutput != '') {
+                                        navigator.clipboard.writeText(downloadServerOutput)
+                                      } 
+                                    }}>
+                                        <div class="">
+                                            Copy
+                                        </div>
+                                    </button>
                                 </div>
                                 
                             </div>
@@ -378,12 +404,43 @@
         {#if view === "Upload"}
             <div class="flexbox">
                 <div class="flex-row">
-                    <div class="flex-col" id="ytdlp-note">
-                        ↳ Choose audio files to upload to the server. Currently, MP3 files are supported.
-                        <div class="pt">
+                    <div class="flex-col">
+                        <div id="ytdlp-note">
+                            ↳ Choose audio files to upload to the server. Currently, MP3 files are supported.
+                        </div>
+                        <div class="">
                             <form action="">
-                                <input type="file" name="uploadinput" id="uploadinput" accept="audio/mpeg" multiple>
+                                <div>
+                                    <input style="max-width: 300px;" type="file" name="uploadinput" id="uploadinput" accept="audio/mpeg" multiple>
+                                </div>
+                                <div class="pt">
+                                    <input class="nav-item f" type="submit" value="Upload Files To Server" onclick={uploadFiles} />
+                                </div>
+                                <div class="pt">
+                                    <button class="nav-item pi f" onclick={() => {  
+                                      document.getElementById('uploadinput').value = ''
+                                    }}>
+                                        Clear Selected Files
+                                    </button>
+                                </div>
                             </form>
+                        </div>
+                    </div>
+                    <div class="flex-col pl">
+                        <div class="flex-row">
+                             ↓ Server Output (Upload Job Breakdown)
+                        </div>
+                        <div class="flex-row pt">
+                            <textarea readonly class="upload" name="uploadoutput" id="uploadoutput" placeholder="Server Output..." bind:value={uploadServerOutput} ></textarea>
+                        </div>
+                        <div class="flex-row pt">
+                            <button class="nav-item f pi" onclick={() => {
+                              if (uploadServerOutput != '') {
+                                navigator.clipboard.writeText(uploadServerOutput)
+                              }
+                            }}>
+                                Copy
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -506,6 +563,13 @@
     #ytdlp {
         width: 400px;
         height: 200px;
+        border-radius: .5rem;
+        font-size: 15px;
+    }
+
+    .upload {
+        width: 500px;
+        height: 300px;
         border-radius: .5rem;
         font-size: 15px;
     }
@@ -678,5 +742,13 @@
     #uploadinput {
         font-family: 'JetBrains Mono';
         font-size: 1rem;
+    }
+
+    .f {
+        font-family: 'JetBrains Mono';
+    }
+
+    .pi {
+        padding-inline: 10px;
     }
 </style>
