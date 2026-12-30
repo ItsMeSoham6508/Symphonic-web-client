@@ -5,7 +5,6 @@ This app is under active development. Certain features thus remain unavailable a
 - Delete songs
 - Circular queue for song playback
 - Playback controls on queue page
-- Upload files (both frontend and backend)
 - Fallback for 403 yt-dlp error
 - Add songs to playlist
 - View playlist and start queue w/ playlist
