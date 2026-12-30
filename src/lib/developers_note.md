@@ -23,3 +23,9 @@ View https://github.com/ItsMeSoham6508/Symphonic-api to download the backend ser
 
 #### Bugs
 Ytdlp download client can fail download jobs due to external factors. If your download has failed, try another song or wait for some time. This is being looked at.
+
+##### Disclaimer
+
+Symphonic is a self-hosted music management application intended for personal and lawful use. It does not provide, host, or distribute any copyrighted music. It does not host a centralized server or provide a music catalog.
+
+Symphonic does not support or condone piracy or copyright infringement. Users are responsible for ensuring that they have the necessary rights and permissions to download, store, and access any content through this software.

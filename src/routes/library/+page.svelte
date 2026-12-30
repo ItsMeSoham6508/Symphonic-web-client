@@ -9,22 +9,19 @@
     let filteredSongs = $state([])
     let ytdlp = $state('')
     let downloadServerOutput = $state('')
-
-
-    function loop() {
-      currentlyPlaying.loop = !currentlyPlaying.loop
-      console.log(currentlyPlaying.loop)
-    }
-
+    
     $effect(() => {
-      console.log("play: " + currentlyPlaying.playing)
-      if (!currentlyPlaying.player || !currentlyPlaying.src) return;
-		currentlyPlaying.player.play().catch((error) => {
-			if (error.name !== 'AbortError') console.error('Playback failed:', error);
-		});
+      if (currentlyPlaying.playing) {
+        currentlyPlaying.startPlay()
+      }
     })
 
     function playSong(song) {
+      // if (currentlyPlaying.currentSong != null && song.id === currentlyPlaying.currentSong.id && !currentlyPlaying.playing) {
+      //   console.log("somgjit")
+      //   currentlyPlaying.playing = !currentlyPlaying.playing
+      //   return
+      // }
       if (server.configured) {
         setQueue([song])
         startQueuePlayback()
@@ -52,7 +49,7 @@
       if (query.length > 0) {
         filteredSongs = songs.filter((item) => {
           const relevantFields = [item.title, item.artist, item.album]
-          if (relevantFields.some((item) => item.trim().toLowerCase().includes(query))) {
+          if (relevantFields.some((item) => item != null ? item.trim().toLowerCase().includes(query) : false)) {
             return item
           }
         })
@@ -110,17 +107,13 @@
       console.log(currentlyPlaying.queue.data)
     }
 
-
     function addToQueue(song) {
         currentlyPlaying.queue.addSong(song)
 
         if (!currentlyPlaying.currentSong) {
           startQueuePlayback()
         }
-    }
-
-
-    
+    }  
 </script>
 
 <h2>
@@ -304,7 +297,7 @@
                                         </div>
                                     </div>
                                     
-                                    <div class="gflex-row pt player-node">
+                                    <!-- <div class="gflex-row pt player-node">
                                         <div class="flex-col pr">
                                             <div class="flex-row pbtn" id="p-loop">
                                                 ⬇️
@@ -333,7 +326,7 @@
                                             </div>
                                             
                                         </div>
-                                    </div>
+                                    </div> -->
                                 </div>
                                 
                             {/if}
@@ -345,21 +338,32 @@
                                ↳ Music Queue 
                            </div>
                        </div>
-                       <div class="flex-row pt">
-                           <div class="nav-item" onclick={clearEverything}>
-                               Clear Queue
-                           </div>
+                       <div class="container pt">
+                            <div class="nav-item" onclick={clearEverything}>
+                                Clear Queue
+                            </div>
+                            <div class="nav-item" onclick={() => currentlyPlaying.loop = !currentlyPlaying.loop}>
+                                Loop Current
+                            </div>
                        </div>
-                       <div class="flex-col pt">
+                       <div class="flex-col">
                            {#if !currentlyPlaying.queue.isEmpty()}
                                {#each currentlyPlaying.queue.data as song}
                                    <div class="flex-col">
                                        <div class="flex-row pt">
                                                {#if currentlyPlaying.currentSong != null && currentlyPlaying.currentSong.id === song.id}
-                                                   Current:
+                                                   <div style="font-style: italic; font-weight: 500;" class="pr">
+                                                       Current:
+                                                   </div>
                                                {/if}
-                                               {song.title}
-                                               {#if currentlyPlaying.loop && currentlyPlaying.currentSong.id === song.id}-- (on loop){/if}
+                                               <div>
+                                                   {song.title}
+                                               </div>
+                                               {#if currentlyPlaying.loop && currentlyPlaying.currentSong.id === song.id}
+                                                   <div style="text-decoration: underline; font-style: italic;" class="pl">
+                                                       On Loop
+                                                   </div>
+                                                {/if}
                                        </div>
                                    </div>
                                {/each}
@@ -370,6 +374,20 @@
                    </div>
                </div>
            </div>
+        {/if}
+        {#if view === "Upload"}
+            <div class="flexbox">
+                <div class="flex-row">
+                    <div class="flex-col" id="ytdlp-note">
+                        ↳ Choose audio files to upload to the server. Currently, MP3 files are supported.
+                        <div class="pt">
+                            <form action="">
+                                <input type="file" name="uploadinput" id="uploadinput" accept="audio/mpeg" multiple>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
         {/if}
     </div>
 </div>
@@ -655,5 +673,10 @@
         cursor: pointer;
         color: var(--bg);
         background-color: var(--text);
+    }
+
+    #uploadinput {
+        font-family: 'JetBrains Mono';
+        font-size: 1rem;
     }
 </style>

@@ -60,7 +60,7 @@
         </div>
     </div>
 
-    {#if currentlyPlaying.playing && currentlyPlaying.currentSong}
+    {#if currentlyPlaying.currentSong != null}
         <div class="flex-col">
             <div class="flex">
                 <div id="playing">
@@ -74,7 +74,7 @@
                 </div>
             </div>
             <div>
-                <audio id="player" onended={nextSong} bind:this={currentlyPlaying.player} src={currentlyPlaying.src} controls loop={currentlyPlaying.loop}></audio>
+                <audio id="player" onplay={() => currentlyPlaying.playing = true} onpause={() => currentlyPlaying.playing = false} onended={nextSong} bind:this={currentlyPlaying.player} src={currentlyPlaying.src} controls loop={currentlyPlaying.loop}></audio>
             </div>
         </div>
         

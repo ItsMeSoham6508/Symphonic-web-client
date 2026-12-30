@@ -39,7 +39,7 @@ export function clearQueue() {
 export function startQueuePlayback() {
   if (server.configured) {
     if (!currentlyPlaying.queue.isEmpty()) {
-      // console.log("this is the damn queue" + currentlyPlaying.queue.data)
+      console.log("this is the damn queue" + currentlyPlaying.queue.data)
       currentlyPlaying.currentSong = currentlyPlaying.queue.peek()
       currentlyPlaying.playing = true
       currentlyPlaying.src = server.apiUrl + "/api/songs/test?song_id=" + currentlyPlaying.currentSong.id
