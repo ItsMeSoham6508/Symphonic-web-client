@@ -27,3 +27,9 @@ npm run dev
 # Developer's Note
 ### Bugs, Future Notes, Warnings
 Read `src/lib/developers_note.md` or access it here: https://github.com/ItsMeSoham6508/Symphonic-web-client/blob/main/src/lib/developers_note.md
+
+## Disclaimer
+
+Symphonic is a self-hosted music management application intended for personal and lawful use. It does not provide, host, or distribute any copyrighted music. It does not host a centralized server or provide a music catalog.
+
+Symphonic does not support or condone piracy or copyright infringement. Users are responsible for ensuring that they have the necessary rights and permissions to download, store, and access any content through this software.
