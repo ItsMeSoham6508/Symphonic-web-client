@@ -2,6 +2,7 @@
 // @ts-nocheck
     import { onMount } from "svelte"
     import { getPlaylists, getSongs, server, currentlyPlaying, checkServerConnection, setQueue, startQueuePlayback, clearEverything, nextSong } from "#lib/api.svelte.js"
+    import { flip } from "svelte/animate";
     
     let view = $state('Songs')
     let songs = $state([])
@@ -149,7 +150,10 @@
         if (fileList.length > 1) {
           url = server.apiUrl + "/api/upload/upload-multiple"
           payload.delete("file")
-          payload.append("file", fileList)
+          for (const file of fileList) {
+            payload.append('file', file)
+          }
+          console.log(payload)
         }
         const response = await fetch(url, {
           method: 'POST',
@@ -185,7 +189,7 @@
         changeView('Playlists')
       }
     }
-</script>
+</script>`
 
 <h2>
     Your music library
