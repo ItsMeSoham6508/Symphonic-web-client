@@ -7,6 +7,9 @@ This application includes a lightweight [Svelte](https://svelte.dev/) web music 
 ### Songs View
 <img width="1445" height="794" alt="songs screen" src="https://github.com/user-attachments/assets/7e4ae87f-1348-4133-a944-54d058ea4ffc" />
 
+### Upload View With A Different Theme
+<img width="1445" height="794" alt="Screenshot 2026-12-30 at 11 56 56 PM" src="https://github.com/user-attachments/assets/a09e7886-0aee-4349-bb71-4bb1243f2e50" />
+
 # Installation 
 
 Clone this repo into a folder of your choice.
