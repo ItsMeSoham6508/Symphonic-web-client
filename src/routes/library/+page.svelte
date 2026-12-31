@@ -1,6 +1,7 @@
 <script>
-    import { onMount } from "svelte";
-    import { getPlaylists, getSongs, server, currentlyPlaying, checkServerConnection, setQueue, startQueuePlayback, clearEverything, nextSong } from "#lib/api.svelte.js";
+// @ts-nocheck
+    import { onMount } from "svelte"
+    import { getPlaylists, getSongs, server, currentlyPlaying, checkServerConnection, setQueue, startQueuePlayback, clearEverything, nextSong } from "#lib/api.svelte.js"
     
     let view = $state('Songs')
     let songs = $state([])
@@ -10,6 +11,11 @@
     let ytdlp = $state('')
     let downloadServerOutput = $state('')
     let uploadServerOutput = $state('')
+    let snackbarMsg = $state('')
+    let pName = $state('')
+    let pDesc = $state('')
+    let selectedPlaylist = $state(null)
+    let selectedPlaylistItems = $state([])
     
     $effect(() => {
       if (currentlyPlaying.playing) {
@@ -24,8 +30,16 @@
       }
     }
 
-    function deleteSong(id) {
-      console.log(id)
+    async function deleteSong(song) {
+      const confirmation = confirm('Sure you want to delete this?')
+      if (confirmation) {
+        const response = await fetch(server.apiUrl + "/api/songs-manager/songs?delete_id=" + song.id, {
+          method: 'DELETE',
+        })
+        if (response.ok) {
+          changeView('Songs')
+        }
+      }
     }
 
     onMount(() => {
@@ -63,6 +77,22 @@
       }
     })
 
+    $effect(() => {
+      if (selectedPlaylist != null) {
+        loadPlaylist(selectedPlaylist)
+      }
+    })
+
+    async function loadPlaylist(p) {
+      if (server.configured) {
+        const response = await fetch(server.apiUrl + "/api/songs-manager/songs-list/" + p.id)
+        if (response.ok) {
+          const data = await response.json()
+          selectedPlaylistItems = data.data
+        }
+      }
+    }
+    
     async function changeView(s) {
       view = s
       sessionStorage.setItem("library_view", s)
@@ -132,13 +162,34 @@
           uploadServerOutput = data.detail
         }
       }
+    }    
+
+    async function createPlaylist() {
+      if (pDesc === '' || pName === '') {
+        return
+      }
+      const url = server.apiUrl + "/api/songs-manager/playlist"
+      const payload = {
+        "playlist_name": pName,
+        "description": pDesc
+      }
+      console.log(payload)
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      })
+      if (response.ok) {
+        changeView('Playlists')
+      }
     }
 </script>
 
 <h2>
     Your music library
 </h2>
-
 
 <div class="container">
     <div role="button" class="nav-item" onclick={() => changeView('Songs')}>Songs</div>
@@ -178,7 +229,7 @@
                                {song.album}
                                <div>{song.release_year}</div>
                            </div>
-                           <button type="button" class="delete" aria-label={`Delete ${song.title}`} onclick={() => deleteSong(song.id)}>
+                           <button type="button" class="delete" aria-label={`Delete ${song.title}`} onclick={() => deleteSong(song)}>
                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                    <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
                                </svg>
@@ -195,20 +246,76 @@
            {/each} 
         {/if}
         {#if view === "Playlists"}
-            {#each playlists as playlist (playlist.id)}
-                <div class="song-entry-container">
-                    <div class="song-entry">
-                        <span style="font-size: 22px;">☷</span>
-        
-                        <div>
-                            <strong>{playlist.playlist_name}</strong>
-                            <div style="font-style: italic;">
-                                {playlist.description}
+            <div class="flexbox">
+                <div class="pt pb flex-row av">
+                    <button class="f nav-item" onclick={() => createPlaylist()}>
+                        Create Playlist
+                    </button>
+                    <div class="pl">
+                        Name: 
+                    </div>
+                    <div class="pi">
+                        <form action="">
+                            <input class="f" type="text" placeholder="Enter Name..." bind:value={pName}>
+                        </form>
+                    </div>
+                    <div class="pi">
+                        Description: 
+                    </div>
+                    <div class="pi">
+                        <form action="">
+                            <input style="width: 20rem;" placeholder="Short and sweet... " class="f" type="text" bind:value={pDesc}>
+                        </form>
+                    </div>
+                </div>
+                <div class="pflex-row">
+                    <div class="flex-col">
+                        {#each playlists as playlist (playlist.id)}
+                            <div class="pb pflex-row av">
+                                <div class="song-entry">
+                                    <span style="font-size: 22px;">☷</span>
+                                    <div>
+                                        <strong>{playlist.playlist_name}</strong>
+                                        <div style="font-style: italic;">
+                                            {playlist.description}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="pi">
+                                    <button class="f nav-item pi" onclick={() => {
+                                      selectedPlaylist = playlist
+                                    }}>
+                                        →
+                                    </button>
+                                </div>
                             </div>
+                        {/each}
+                    </div>
+                    
+                    <div class="pl flex-col">
+                        <div class="flex-row">
+                            Selected Playlist
+                        </div>
+                        <div class="flex-row">
+                            {#if selectedPlaylist != null && selectedPlaylistItems.length > 0}
+                                {#each selectedPlaylistItems as item}
+                                    fds
+                                {/each}
+                            {:else if selectedPlaylist != null && selectedPlaylistItems.length === 0}
+                            <div class="pt">
+                                {selectedPlaylist.playlist_name} does not have any items...
+                            </div>
+                            {:else if selectedPlaylist === null}
+                                <div class="pt">
+                                    No List Selected...
+                                </div>
+                            {/if}
                         </div>
                     </div>
                 </div>
-            {/each}
+                
+            </div>
+            
             {#if playlists.length === 0} 
                 <div id='ytdlp-note'>
                     No playlists yet...
@@ -437,6 +544,7 @@
                             <button class="nav-item f pi" onclick={() => {
                               if (uploadServerOutput != '') {
                                 navigator.clipboard.writeText(uploadServerOutput)
+                                snackbarMsg = "ok"
                               }
                             }}>
                                 Copy
@@ -625,6 +733,19 @@
         justify-content: flex-start;
     }
 
+    .pflex-row {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .pflex-row > .flex-col {
+        flex: 1;
+        min-width: 0;
+    }
+    
+
     .pl {
         padding-left: 2rem;
     }
@@ -750,5 +871,9 @@
 
     .pi {
         padding-inline: 10px;
+    }
+
+    .av {
+        align-items: center;
     }
 </style>
